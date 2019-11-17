@@ -1,0 +1,63 @@
+## Option 1 - Kali
+
+The easiest way to use theHarvester is by simply using Kali Linux.
+<br>
+**Make sure you are you using a recent version.**
+<br>
+From there simply type: ```theHarvester -h``` and you are good to go! 
+
+## Option 2 - Docker
+
+theHarvester can also be run with Docker.
+<br>
+First, build the docker image. 
+<br>
+``` 
+    $ ~ > git clone https://github.com/laramies/theHarvester 
+    $ ~ > cd theHarvester
+    $ ~ > docker build -t theharvester .
+    $ ~ > docker run theharvetser -h 
+```
+
+## Option 3 - From Source (No Pyenv)
+
+The third option is building from source, simply run these commands
+and you are all set! 
+<br>
+**Make sure you are using Python3.7+**
+
+``` 
+    $ ~ > git clone https://github.com/laramies/theHarvester 
+    $ ~ > cd theHarvester
+    $ ~ > python3.7 -m pip install -r requirements.txt
+    $ ~ > python3.7 theHarvester.py -h  
+```
+
+## Option 4 - From Source (With Pyenv)
+
+The fourth option is building from source and using pyenv.
+<br>
+**Make sure you are using Python3.7+**
+
+``` 
+    $ ~ > git clone https://github.com/laramies/theHarvester 
+    $ ~ > cd theHarvester
+    $ ~ > python3.7 -m pip install pipenv
+    $ ~ > pipenv install 
+    $ ~ > pipenv shell
+    $ ~ > python3.7 theHarvester.py -h
+```
+
+## API Keys
+
+If you wish to use api keys make sure to edit **api-keys.yml**
+
+### Modules that require API keys
+* bingapi
+* github
+* hunter
+* intelx
+* securityTrails
+* shodan
+* spyse
+
