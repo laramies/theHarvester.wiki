@@ -16,10 +16,10 @@ First, build the docker image.
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
     $ ~ > docker build -t theharvester .
-    $ ~ > docker run theharvetser -h 
+    $ ~ > docker run theharvester -h 
 ```
 
-## Option 3 - From Source (No Pyenv)
+## Option 3 - From Source (No Pipenv)
 
 The third option is building from source, simply run these commands
 and you are all set! 
@@ -33,9 +33,9 @@ and you are all set!
     $ ~ > python3.7 theHarvester.py -h  
 ```
 
-## Option 4 - From Source (With Pyenv)
+## Option 4 - From Source (With Pipenv)
 
-The fourth option is building from source and using pyenv.
+The fourth option is building from source and using pipenv.
 <br>
 **Make sure you are using Python3.7+**
 
