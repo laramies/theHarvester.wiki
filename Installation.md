@@ -35,7 +35,7 @@ and you are all set!
 
 ## Option 4 - From Source (With Pipenv)
 
-The fourth option is building from source and using pipenv.
+The fourth option is building from source and using pipenv. If you need help with pipenv look [here](https://jcutrer.com/python/pipenv-pipfile)
 <br>
 **Make sure you are using Python3.7+**
 
