@@ -53,7 +53,7 @@ The fourth option is building from source and using pipenv. If you need help wit
 If you wish to use api keys make sure to edit **api-keys.yml**
 
 ### Modules that require API keys
-* bingapi
+* bing
 * github
 * hunter
 * intelx
