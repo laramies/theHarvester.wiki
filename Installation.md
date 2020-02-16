@@ -29,8 +29,13 @@ and you are all set!
 ``` 
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
-    $ ~ > python3.7 -m pip install -r requirements.txt
-    $ ~ > python3.7 theHarvester.py -h  
+
+    If developing do:
+        $ ~ > python3 -m pip install -r requirements/dev.txt
+    Else:
+        $ ~ > python3 -m pip install -r requirements/base.txt
+
+    $ ~ > python3 theHarvester.py -h  
 ```
 
 ## Option 4 - From Source (With Pipenv)
@@ -42,10 +47,10 @@ The fourth option is building from source and using pipenv. If you need help wit
 ``` 
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
-    $ ~ > python3.7 -m pip install pipenv
+    $ ~ > python3 -m pip install pipenv
     $ ~ > pipenv install 
     $ ~ > pipenv shell
-    $ ~ > python3.7 theHarvester.py -h
+    $ ~ > python3 theHarvester.py -h
 ```
 
 ## API Keys
