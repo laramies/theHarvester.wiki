@@ -10,3 +10,4 @@ sources
 
 1. [Installation](https://github.com/laramies/theHarvester/wiki/Installation) 
 2. [Roadmap](https://github.com/laramies/theHarvester/wiki/Roadmap)
+3. [How to add a new module](https://github.com/laramies/theHarvester/wiki/How-to-add-a-new-module)
