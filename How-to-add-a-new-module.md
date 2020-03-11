@@ -21,7 +21,7 @@ These steps are fairly similar for this method. We will only list the difference
 module_name:
  key: 
 ```
-2. Go to theHarvester/lib/core.py [line 16](https://github.com/laramies/theHarvester/blob/master/theHarvester/lib/core.py#L16),copy the method bing_key and replace bing with your module name.
+2. Go to theHarvester/lib/core.py [line 16](https://github.com/laramies/theHarvester/blob/master/theHarvester/lib/core.py#L16), copy the method bing_key and replace bing with your module name.
 3. Inside /theHarvester/lib/discovery create a python file and copy the code from
 [hunter](https://github.com/laramies/theHarvester/blob/master/theHarvester/discovery/huntersearch.py) or if the API requires post request look at the [intelx](https://github.com/laramies/theHarvester/blob/master/theHarvester/discovery/intelxsearch.py) module.
 
