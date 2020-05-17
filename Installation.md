@@ -55,7 +55,7 @@ The fourth option is building from source and using pipenv. If you need help wit
 
 ## API Keys
 
-If you wish to use api keys make sure to edit **api-keys.yml**
+If you wish to use api keys make sure to edit **api-keys.yaml**
 
 ### Modules that require API keys
 The api-keys.yml file if installed using the setup.py or in kali are under /etc/theHarvester else it is in the root directory if you have git cloned.
