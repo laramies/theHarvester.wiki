@@ -4,7 +4,7 @@ The easiest way to use theHarvester is by simply using Kali Linux.
 <br>
 **Make sure you are you using a recent version.**
 <br>
-From there simply type: ```theharvester -h``` and you are good to go! 
+From there simply type: ```theHarvester -h``` and you are good to go! 
 
 ## Option 2 - Docker
 
