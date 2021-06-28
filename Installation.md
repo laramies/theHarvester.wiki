@@ -19,7 +19,7 @@ First, build the docker image.
     $ ~ > docker run theharvester -h 
 ```
 
-## Option 3 - From Source (No Pipenv)
+## Option 3 - From Source
 
 The third option is building from source, simply run these commands
 and you are all set! 
@@ -38,20 +38,6 @@ and you are all set!
     $ ~ > python3 theHarvester.py -h  
 ```
 
-## Option 4 - From Source (With Pipenv)
-
-The fourth option is building from source and using pipenv. If you need help with pipenv look [here](https://jcutrer.com/python/pipenv-pipfile)
-<br>
-**Make sure you are using Python3.7+**
-
-``` 
-    $ ~ > git clone https://github.com/laramies/theHarvester 
-    $ ~ > cd theHarvester
-    $ ~ > python3 -m pip install pipenv
-    $ ~ > pipenv install 
-    $ ~ > pipenv shell
-    $ ~ > python3 theHarvester.py -h
-```
 
 ## API Keys
 
@@ -61,12 +47,16 @@ If you wish to use api keys make sure to edit **api-keys.yaml**
 
 The api-keys.yml file if installed using the setup.py or in kali are under /etc/theHarvester else it is in the root directory if you have git cloned.
 
-* bing
-* censys
-* github
-* hunter
-* intelx
-* pentesttools - paid
-* securityTrails
-* shodan
-* spyse
+ * binaryedge
+ * bing
+ * censys
+ * github
+ * hunter
+ * intelx
+ * pentestTools - paid
+ * projectDiscovery
+ * rocketreach
+ * securityTrails
+ * shodan
+ * spyse
+ * zoomeye
