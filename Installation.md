@@ -24,7 +24,7 @@ First, build the docker image.
 The third option is building from source, simply run these commands
 and you are all set! 
 <br>
-**Make sure you are using Python3.7+**
+**Make sure you are using Python3.7+ and have pip>=20.3**
 
 ``` 
     $ ~ > git clone https://github.com/laramies/theHarvester 
