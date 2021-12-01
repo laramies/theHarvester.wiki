@@ -50,6 +50,7 @@ The api-keys.yml file if installed using the setup.py or in kali are under /etc/
  * binaryedge
  * bing
  * censys
+ * FullHunt
  * github
  * hunter
  * intelx
