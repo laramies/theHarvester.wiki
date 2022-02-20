@@ -6,7 +6,18 @@ The easiest way to use theHarvester is by simply using Kali Linux.
 <br>
 From there simply type: ```theHarvester -h``` and you are good to go! 
 
-## Option 2 - Docker
+## Option 2 - Virtualenv 
+
+To use theHarvester with a virtualenv you do the following;
+
+* sudo apt install python3-virtualenv
+* virtualenv -p /usr/bin/python3 path/to/create/theHavester-venv
+* source path/to/theHarvester-venv/bin/activate
+
+After doing the above you can be in theHarvester git clone and do the following
+```pip3 install -r requirements.txt``` or if you are contributing to theHavester then you will want to install ```requirements/dev.txt```
+
+## Option 3 - Docker
 
 theHarvester can also be run with Docker.
 <br>
@@ -19,7 +30,7 @@ First, build the docker image.
     $ ~ > docker run theharvester -h 
 ```
 
-## Option 3 - From Source
+## Option 4 - From Source
 
 The third option is building from source, simply run these commands
 and you are all set! 
