@@ -54,6 +54,9 @@ and you are all set!
 
 If you wish to use api keys make sure to edit **api-keys.yaml**
 
+Path to config :
+On OSX : /usr/local/etc/theharvester/
+
 ### Modules that require API keys
 
 The api-keys.yml file if installed using the setup.py or in kali are under /etc/theHarvester else it is in the root directory if you have git cloned.
