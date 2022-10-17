@@ -21,13 +21,25 @@ After doing the above you can be in theHarvester git clone and do the following
 
 theHarvester can also be run with Docker.
 <br>
-First, build the docker image. 
+First, let's store a local copy of `api-keys.yaml` and build the docker image. 
 <br>
-``` 
+```
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
+    $ ~ > mkdir ~/.theHarvester
+    $ ~ > cp api-keys.yaml ~/.theHarvester
     $ ~ > docker build -t theharvester .
-    $ ~ > docker run theharvester -h 
+```
+
+**To launch web server**
+<br>
+```
+    $ ~ > docker run --rm -p 8080:80 --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" theharvester
+```
+
+**To launch cli**
+``` 
+    $ ~ > docker run --rm -it --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" --entrypoint "/app/theHarvester.py" theharvester -h
 ```
 
 ## Option 4 - From Source
