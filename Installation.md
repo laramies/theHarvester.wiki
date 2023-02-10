@@ -11,11 +11,11 @@ From there simply type: ```theHarvester -h``` and you are good to go!
 To use theHarvester with a virtualenv you do the following;
 
 * sudo apt install python3-virtualenv
-* virtualenv -p /usr/bin/python3 path/to/create/theHavester-venv
+* virtualenv -p /usr/bin/python3 path/to/create/theHarvester-venv
 * source path/to/theHarvester-venv/bin/activate
 
 After doing the above you can be in theHarvester git clone and do the following
-```pip3 install -r requirements.txt``` or if you are contributing to theHavester then you will want to install ```requirements/dev.txt```
+```pip3 install -r requirements.txt``` or if you are contributing to theHarvester then you will want to install ```requirements/dev.txt```
 
 ## Option 3 - Docker
 
