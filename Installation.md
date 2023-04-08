@@ -73,17 +73,20 @@ Path to config :
 
 The api-keys.yml file if installed using the setup.py or in kali are under /etc/theHarvester else it is in the root directory if you have git cloned.
 
- * binaryedge
- * bing
- * censys
- * FullHunt
- * github
- * hunter
- * intelx
- * pentestTools - paid
- * projectDiscovery
- * rocketreach
- * securityTrails
- * shodan
- * spyse
- * zoomeye
+* bevigil - Free upto 50 queries. Pricing can be found here: https://bevigil.com/pricing/osint
+* binaryedge - $10/month
+* bing
+* bufferoverun - uses the free api
+* censys - API keys are required and can be retrieved from your [Censys account](https://search.censys.io/account/api).
+* criminalip
+* fullhunt
+* github
+* hunter - limited to 10 on the free plan, so you will need to do -l 10 switch
+* hunterhow
+* intelx
+* pentesttools - $
+* projecdiscovery - invite only for now
+* rocketreach - $
+* securityTrails
+* shodan - $
+* zoomeye
