@@ -83,6 +83,7 @@ The api-keys.yml file if installed using the setup.py or in kali are under /etc/
 * github
 * hunter - limited to 10 on the free plan, so you will need to do -l 10 switch
 * hunterhow
+* netlas - $
 * intelx
 * pentesttools - $
 * projecdiscovery - invite only for now
