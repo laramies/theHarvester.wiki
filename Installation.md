@@ -39,7 +39,7 @@ First, let's store a local copy of `api-keys.yaml` and build the docker image.
 
 **To launch cli**
 ``` 
-    $ ~ > docker run --rm -it --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" --entrypoint "/app/theHarvester.py" theharvester -h
+    $ ~ > docker run --rm -it --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" --entrypoint "/root/.local/bin/theHarvester" theharvester -h
 ```
 
 ## Option 4 - From Source
