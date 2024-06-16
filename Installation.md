@@ -47,7 +47,7 @@ First, let's store a local copy of `api-keys.yaml` and build the docker image.
 The third option is building from source, simply run these commands
 and you are all set! 
 <br>
-**Make sure you are using Python3.7+ and have pip>=20.3**
+**Make sure you are using Python3.10+ and have pip>=20.3**
 
 ``` 
     $ ~ > git clone https://github.com/laramies/theHarvester 
