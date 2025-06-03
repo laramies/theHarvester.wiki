@@ -26,7 +26,7 @@ First, let's store a local copy of `api-keys.yaml` and build the docker image.
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
     $ ~ > mkdir ~/.theHarvester
-    $ ~ > cp -a data/api-keys.yaml ~/.theHarvester
+    $ ~ > cp -a theHarvester/data/api-keys.yaml ~/.theHarvester
     $ ~ > docker build -t theharvester .
 ```
 
