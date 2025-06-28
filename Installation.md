@@ -10,56 +10,42 @@ From there simply type: ```theHarvester -h``` and you are good to go!
 
 To install theHarvester with pipx you do the following inside the git clone of the repo;
 
-* sudo apt install pipx python3.11-venv(If python3.11+ is not installed)
-* pipx install --python python3.11 .
-* The --python <python version> is only needed if your base OS python version is lower than 3.11
+* sudo apt install pipx python3.12-venv(If python3.12+ is not installed)
+* pipx install --python python3.12 .
+* The --python <python version> is only needed if your base OS python version is lower than 3.12
 * pipx ensurepath
 
 
 ## Option 3 - Docker
 
 theHarvester can also be run with Docker.
-<br>
-First, let's store a local copy of `api-keys.yaml` and build the docker image. 
-<br>
+
 ```
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
-    $ ~ > mkdir ~/.theHarvester
-    $ ~ > cp -a theHarvester/data/api-keys.yaml ~/.theHarvester
-    $ ~ > docker build -t theharvester .
+    $ ~ > docker compose up -d
+    $ ~ > docker logs theHarvester
 ```
 
-**To launch web server**
-<br>
-```
-    $ ~ > docker run --rm -p 8080:80 --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" theharvester
-```
-
-**To launch cli**
-``` 
-    $ ~ > docker run --rm -it --mount type=bind,source="$HOME/.theHarvester/api-keys.yaml",target="/app/api-keys.yaml" --entrypoint "/root/.local/bin/theHarvester" theharvester -h
-```
 
 ## Option 4 - From Source
 
-The third option is building from source, simply run these commands
+To get running from source, simply run these commands
 and you are all set! 
 <br>
-**Make sure you are using Python3.11+ and have pip>=20.3**
+**Make sure you have have UV installed which you can get from [here](https://docs.astral.sh/uv/getting-started/installation/)**
 
 ``` 
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
 
     If developing do:
-        $ ~ > python3 -m pip install -r requirements/dev.txt
+        $ ~ > uv venv; source .venv/bin/activate; uv pip install ".[dev]"
     Else:
-        $ ~ > python3 -m pip install -r requirements/base.txt
+        $ ~ > uv sync; source .venv/bin/activate
 
-    $ ~ > python3 theHarvester.py -h  
+    $ ~ > uv run theHarvester.py -h 
 ```
-
 
 ## API Keys
 
