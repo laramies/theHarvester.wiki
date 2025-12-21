@@ -39,7 +39,7 @@ and you are all set!
     $ ~ > git clone https://github.com/laramies/theHarvester 
     $ ~ > cd theHarvester
     If developing do:
-        $ ~ > uv venv; source .venv/bin/activate; uv pip install ".[dev]"
+        $ ~ > uv venv; source .venv/bin/activate; uv sync --all-groups
     Else:
         $ ~ > uv sync; source .venv/bin/activate
     $ ~ > uv run theHarvester.py -h 
