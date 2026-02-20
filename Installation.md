@@ -14,6 +14,8 @@ To install theHarvester with pipx you do the following inside the git clone of t
 * pipx install --python python3.12 .
 * The --python <python version> is only needed if your base OS python version is lower than 3.12
 * pipx ensurepath
+* ~/.local/share/pipx/venvs/theharvester/bin/python -m playwright install chromium
+* ~/.local/share/pipx/venvs/theharvester/bin/python -m playwright install-deps
 
 
 ## Option 3 - Docker
