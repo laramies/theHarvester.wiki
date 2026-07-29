@@ -1,78 +1,71 @@
-## Option 1 - Kali
+# Installation
 
-The easiest way to use theHarvester is by simply using Kali Linux.
-<br>
-**Make sure you are you using a recent version.**
-<br>
-From there simply type: ```theHarvester -h``` and you are good to go! 
+theHarvester requires Python 3.12 or newer. Choose one installation lane and finish with its verification step.
 
-## Option 2 - Pipx 
+## Kali Linux package
 
-To install theHarvester with pipx you do the following inside the git clone of the repo;
+Kali packages theHarvester directly:
 
-* sudo apt install pipx python3.12-venv(If python3.12+ is not installed)
-* pipx install --python python3.12 .
-* The --python <python version> is only needed if your base OS python version is lower than 3.12
-* pipx ensurepath
-* /.local/share/pipx/venvs/theharvester/bin/python -m playwright install chromium
-* /.local/share/pipx/venvs/theharvester/bin/python -m playwright install-deps
-
-
-## Option 3 - Docker
-
-theHarvester can also be run with Docker.
-
-```
-    $ ~ > git clone https://github.com/laramies/theHarvester 
-    $ ~ > cd theHarvester
-    $ ~ > docker compose up -d
-    $ ~ > docker logs theHarvester
+```bash
+sudo apt update
+sudo apt install theharvester
+theHarvester -h
 ```
 
+If the installed command or available sources differ from the repository, update Kali first and check the packaged version. Package releases can lag behind the current `master` or `dev` branch.
 
-## Option 4 - From Source
+## Source installation with uv
 
-To get running from source, simply run these commands
-and you are all set! 
-<br>
-**Make sure you have have UV installed which you can get from [here](https://docs.astral.sh/uv/getting-started/installation/)**
+Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/), clone the repository, and install the locked runtime dependencies:
 
-``` 
-    $ ~ > git clone https://github.com/laramies/theHarvester 
-    $ ~ > cd theHarvester
-    If developing do:
-        $ ~ > uv venv; source .venv/bin/activate; uv sync --all-groups
-    Else:
-        $ ~ > uv sync; source .venv/bin/activate
-    $ ~ > uv run theHarvester.py -h 
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone https://github.com/laramies/theHarvester.git
+cd theHarvester
+uv sync
+uv run theHarvester -h
 ```
 
-## API Keys
+Contributors should install the development groups instead:
 
-If you wish to use api keys make sure to edit **api-keys.yaml**
+```bash
+uv sync --all-groups
+uv run pytest
+```
 
-Path to config :
-* On OSX : ```/usr/local/etc/theharvester/```
+The supported console commands are `theHarvester` and `restfulHarvest`. There is no root `theHarvester.py` launcher.
 
-### Modules that require API keys
+### Screenshot support
 
-The api-keys.yml file if installed using the setup.py or in kali are under /etc/theHarvester else it is in the root directory if you have git cloned.
+The screenshot option requires a Playwright-compatible Chromium browser:
 
-* bevigil - Free upto 50 queries. Pricing can be found here: https://bevigil.com/pricing/osint
-* binaryedge - $10/month
-* bing
-* bufferoverun - uses the free api
-* censys - API keys are required and can be retrieved from your [Censys account](https://search.censys.io/account/api).
-* criminalip
-* fullhunt
-* github
-* hunter - limited to 10 on the free plan, so you will need to do -l 10 switch
-* hunterhow
-* netlas - $
-* intelx
-* pentesttools - $
-* projecdiscovery - invite only for now
-* rocketreach - $
-* securityTrails
-* shodan - $
-* zoomeye
+```bash
+uv run playwright install chromium
+```
+
+On Linux, Playwright may report missing system libraries. Follow the host-specific dependency instructions printed by Playwright, then rerun the browser installation.
+
+## Docker Compose API service
+
+The Docker image starts `restfulHarvest`; it does not open an interactive theHarvester CLI:
+
+```bash
+git clone https://github.com/laramies/theHarvester.git
+cd theHarvester
+docker compose up --build
+```
+
+Open [http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs) after the service starts.
+
+The supplied Compose mapping publishes port `5000` on every host interface. For a local-only service, change it to:
+
+```yaml
+ports:
+  - "127.0.0.1:5000:80"
+```
+
+Do not expose the service directly to an untrusted network. Core query routes are not authenticated.
+
+## Next step
+
+Continue with the [Quick Start](Quick-Start). Configure provider credentials only when needed; see [Configuration and API Keys](Configuration-and-API-Keys).
