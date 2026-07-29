@@ -10,10 +10,9 @@ If no file exists, theHarvester creates the default template under `~/.theHarves
 
 ## Provider credentials
 
-Run theHarvester once to create the user configuration, then edit:
+Run theHarvester once to create the user configuration. Open `~/.theHarvester/api-keys.yaml` in your preferred text editor, then restrict access to the file:
 
 ```bash
-${EDITOR:-vi} ~/.theHarvester/api-keys.yaml
 chmod 600 ~/.theHarvester/api-keys.yaml
 ```
 
