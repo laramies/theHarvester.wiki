@@ -1,91 +1,195 @@
 # REST API
 
-`restfulHarvest` runs a FastAPI service for local automation and interactive Swagger/ReDoc documentation.
+`harvestview` serves the web application at `/` and one versioned API for local automation.
 
 ## Start the service
 
-```bash
-uv run restfulHarvest
-```
-
-Defaults:
-
-- host: `127.0.0.1`
-- port: `5000`
-- log level: `info`
-- rate limit: `5/minute` per client address
-
-Use `uv run restfulHarvest -h` for current launcher options. For example:
+Set a long random API key before startup:
 
 ```bash
-uv run restfulHarvest --rate-limit 10/minute
+export THEHARVESTER_API_KEY='replace-with-a-long-random-value'
+uv run harvestview
 ```
+
+The service binds to `127.0.0.1:5000` by default. Use `uv run harvestview -h` for launcher options.
 
 Open:
 
+- HarvestView: [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
 - Swagger UI: [http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs)
 - ReDoc: [http://127.0.0.1:5000/redoc](http://127.0.0.1:5000/redoc)
 
 Treat the runtime OpenAPI document as the exact request and response reference.
 
-## Core routes
+## Routes
 
 | Route | Purpose |
 | --- | --- |
-| `GET /sources` | List current discovery sources. |
-| `GET /query` | Run selected discovery sources and return consolidated JSON. |
-| `GET /dnsbrute` | Run active DNS brute force for an authorized domain. |
+| `GET /api/v1/sources` | List discovery sources, capabilities, activity classes, and credential names. |
+| `POST /api/v1/runs` | Submit one finite enumeration run. |
+| `GET /api/v1/runs` | List run records with `limit` and `offset` pagination. |
+| `GET /api/v1/runs/{run_id}` | Retrieve lifecycle state, options, results, source outcomes, and artifacts. |
+| `POST /api/v1/runs/{run_id}/cancel` | Cancel queued work or request cancellation of running work. |
+| `POST /api/v1/runs/import` | Import a JSONL result file without executing discovery. |
+| `POST /api/v1/runs/import-database` | Import completed runs from a theHarvester SQLite database. |
+| `GET /api/v1/runs/export-database` | Export all completed run evidence as a portable SQLite database. |
+| `GET /api/v1/runs/{run_id}/export` | Export normalized results as JSONL. |
+| `GET /api/v1/runs/{run_id}/screenshots/{name}` | Retrieve one managed screenshot. |
 
-List sources:
+There are no provider-specific routes. Sources such as `builtwith`, `haveibeenpwned`, `hibpverified`, `leaklookup`, and `securityscorecard` use the same run request as every other source.
+
+The versioned API is asynchronous by design. A successful submission returns a durable run record instead of waiting for every provider and action to finish.
+
+## Authentication
+
+Every `/api/v1/*` route requires the configured key in `X-API-Key`:
 
 ```bash
-curl -s http://127.0.0.1:5000/sources | jq -r '.sources[]'
-```
-
-Run a passive query:
-
-```bash
-curl -sG http://127.0.0.1:5000/query \
-  --data-urlencode 'domain=example.com' \
-  --data-urlencode 'source=crtsh' \
-  --data-urlencode 'source=certspotter' \
+curl -s http://127.0.0.1:5000/api/v1/sources \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
   | jq
 ```
 
-## Additional API routes
+HarvestView receives a derived HttpOnly browser-session cookie when loaded from localhost. The browser never stores or displays the configured API key. Cookie-authenticated mutations also require a matching same-origin request.
 
-The following `POST /additional/*` routes provide optional breach, leak, security-score, and technology-stack lookups:
+Provider credentials remain in theHarvester's server-side configuration. Requests cannot supply provider API keys.
 
-- `/additional/breaches`
-- `/additional/leaks`
-- `/additional/security-score`
-- `/additional/tech-stack`
-- `/additional/all`
+## Submit and inspect a run
 
-Set a server key before startup:
+Source names and capability selectors share the `sources` array. Multiple capabilities select the union of matching sources and do not filter fields returned by those sources.
 
 ```bash
-export THEHARVESTER_API_KEY='replace-with-a-long-random-value'
-uv run restfulHarvest
+run_id="$(curl -s http://127.0.0.1:5000/api/v1/runs \
+    -X POST \
+    -H "X-API-Key: $THEHARVESTER_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "target": "example.com",
+      "sources": ["emails", "crtsh"],
+      "limit": 500,
+      "source_workers": 3,
+      "deadline_seconds": 1800
+    }' \
+  | jq -r '.run_id')"
+
+curl -s "http://127.0.0.1:5000/api/v1/runs/$run_id" \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
+  | jq '{status, evidence_status, results, source_executions, action_executions, artifacts}'
 ```
 
-Send that value in `X-API-Key`:
+Run submission is asynchronous. Lifecycle status is `queued`, `running`, `cancelling`, `cancelled`, `completed`, or `failed`. Terminal evidence status is reported separately as `complete`, `partial`, or `failed` when evidence exists.
+
+`source_workers` is the same positive concurrency used by CLI `-j` or `--source-workers` and HarvestView. It defaults to three, is reduced when fewer sources are selected, and never skips sources or limits their results.
+
+P1 DNS and P2 direct options are fields on the same run request. The OpenAPI schema shows their current defaults, limits, and descriptions. The server uses the operator-selected target and does not impose a public-only egress policy.
+
+RouteViews is the explicit P0 `routeviews` action. When selected for a domain run, it automatically enriches harvested IPs that have sourced IP-to-ASN attribution. It also accepts an AS-prefixed ASN or IP address supplied as the run target. Harvested IPs without that attribution are not sent, and bare ASN findings are not expanded into complete prefix inventories. For IP pivots, only the most-specific matching prefix is retained, including every origin when that prefix is multi-origin. An explicit ASN target still requests its complete prefix inventory. The fixed internal budget is 300 sequential requests and 300 seconds; `limit` does not change it. A server-side `routeviews.key` is used automatically for PeeringDB-verified authenticated access at the documented 10-request-per-second allowance; otherwise the action uses guest access at one request per second. Provider credentials cannot be supplied in a run request. Returned prefixes remain external relationships and are never scheduled as DNS or P2 targets. The CLI also accepts a literal CIDR target.
+
+```json
+{
+  "target": "AS64500",
+  "sources": [],
+  "routeviews": true
+}
+```
+
+### Run an action against one result
+
+Screenshots and DNS brute force can run directly against an authorized hostname without repeating discovery. Submit an empty `sources` array and select one action:
 
 ```bash
-curl -s http://127.0.0.1:5000/additional/tech-stack \
+curl -s http://127.0.0.1:5000/api/v1/runs \
+    -X POST \
+    -H "X-API-Key: $THEHARVESTER_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "target": "subdomain.example.com",
+      "sources": [],
+      "screenshot": true
+    }' \
+  | jq
+```
+
+For DNS brute force, set `dns_brute` to `true`. You may also provide `dns_resolvers` as one or more distinct IPv4 or IPv6 addresses. Recursive DNS is the only action that requires exactly three resolver addresses.
+
+The action catalog and run request use the same names. For example, set `takeover` to `true` for takeover checks. API endpoint scans can use the bundled paths or an explicit bounded list:
+
+```json
+{
+  "target": "api.example.com",
+  "sources": [],
+  "api_scan": true,
+  "api_scan_paths": ["/api/v2", "/health"]
+}
+```
+
+Every custom API scan entry must be a URL path beginning with `/`. The API does not accept a server-side file path.
+
+Virtual host discovery is the `vhost` action. An action-only run must provide both a literal-IP endpoint and at least one in-scope hostname candidate:
+
+```json
+{
+  "target": "authorized.example",
+  "sources": [],
+  "vhost_endpoint": "https://192.0.2.10:443/",
+  "vhost_candidates": ["admin.authorized.example"]
+}
+```
+
+Supplying either virtual host field enables the action, but a missing endpoint or candidate set must then come from selected-source results. Candidate names are sent as HTTP `Host` values and HTTPS SNI; this action never resolves them. It uses direct transport, does not follow redirects, rejects proxy settings, and applies request, runtime, timeout, and concurrency bounds. See [Virtual Host Discovery](Virtual-Host-Discovery) for the exact scope and evidence model.
+
+HarvestView's subdomain action buttons call this route and create a separate run without changing the completed parent run.
+
+## Import and export
+
+Import records existing evidence and never contacts the target. For one run, send the same JSONL written by `theHarvester -f NAME`:
+
+```bash
+curl -s "http://127.0.0.1:5000/api/v1/runs/import?filename=report.jsonl" \
   -X POST \
   -H "X-API-Key: $THEHARVESTER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"domain":"example.com"}' \
+  -H 'Content-Type: application/x-ndjson' \
+  --data-binary @report.jsonl \
   | jq
 ```
 
-These routes may also require provider credentials in the request body or local configuration. Consult `/docs` for the current schema.
+JSONL is a terminal report, so an import is recorded as completed. The summary retains evidence status, source and action outcomes, and screenshot artifact metadata. Each finding's `sources` and `actions` arrays rebuild result attribution and must name an execution in the summary. Result kinds such as `hostname`, `ip`, and `url` use the same names in JSONL, SQLite, and the API.
+
+An `asn` result may include `organization-attribution` observations from URLScan, ONYPHE, or Shodan. Each observation names its producer and related hostname or IP; it is provider attribution rather than ownership or engagement-scope evidence.
+
+To load every completed run from another theHarvester database:
+
+```bash
+curl -s "http://127.0.0.1:5000/api/v1/runs/import-database?filename=stash.sqlite" \
+  -X POST \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
+  -H 'Content-Type: application/vnd.sqlite3' \
+  --data-binary @stash.sqlite \
+  | jq
+```
+
+The server checks the SQLite header, integrity, schema, and each completed run before copying it. Original run IDs are preserved. Exact duplicates are skipped, while a reused ID with different evidence is rejected. Close the source process or checkpoint its WAL before uploading the database. Screenshot metadata is imported, but screenshot files must be copied separately. The default upload ceiling is 1 GiB and can be changed with `THEHARVESTER_MAX_DATABASE_IMPORT_BYTES`.
+
+Export every completed run as a consistent database that can be imported elsewhere:
+
+```bash
+curl -s "http://127.0.0.1:5000/api/v1/runs/export-database" \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
+  -o theharvester-completed-runs.sqlite
+```
+
+The export is rebuilt from canonical completed evidence, so it excludes queue state, cancellation state, worker leases, and legacy observations. It includes screenshot metadata but not screenshot files. The server checkpoints and closes the temporary database before download; no manual WAL handling is required.
+
+Export one normalized result set in the same streamable format:
+
+```bash
+curl -s "http://127.0.0.1:5000/api/v1/runs/$run_id/export" \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
+  -o results.jsonl
+```
+
+The first line is the `summary` record, including evidence status, source and action outcomes, and artifacts. Each remaining line is one normalized finding with `type`, `value`, `sources`, and optional `actions`. A hostname confirmed by the `vhost` action adds native endpoint observations; a RouteViews `prefix` adds native origin, route, and RPKI observations with fixed external-relationship scope. The file can be streamed with `jq -c` or imported through the API without conversion. Lifecycle details and the submitted request are available from `GET /api/v1/runs/{run_id}`.
 
 ## Security boundary
 
-`THEHARVESTER_API_KEY` protects only `/additional/*`. It does not authenticate `/query`, `/sources`, or `/dnsbrute`.
-
-Keep the default localhost binding. If you require remote access, add authentication, network allowlists, TLS, request logging, and an appropriate rate limit.
-
-The supplied Docker Compose configuration binds host port `5000` on every interface unless you narrow the mapping.
+Keep the default localhost binding. If remote access is required, add TLS, network access controls, request logging, and an appropriate rate limit. The supplied Docker Compose configuration publishes only to `127.0.0.1` by default.

@@ -24,7 +24,7 @@ This queries two passive certificate sources and prints consolidated findings. P
 uv run theHarvester -d example.com -b crtsh,certspotter -f report
 ```
 
-This writes `report.json` and `report.xml` in the current directory. JSON contains more result types and is the better automation format. See [Results and Local Data](Results-and-Local-Data).
+This writes `report.jsonl` for automation and interchange. It also writes `report.json` and `report.xml` compatibility reports. See [Results and Local Data](Results-and-Local-Data).
 
 ## Resolve discovered hosts
 
@@ -35,7 +35,7 @@ AUTHORIZED_DOMAIN='replace-with-a-domain-you-control'
 uv run theHarvester -d "$AUTHORIZED_DOMAIN" -b crtsh,certspotter -r
 ```
 
-Pass a resolver IP, comma-separated resolver IPs, or a file containing one resolver IP per line:
+Pass a resolver IP, comma-separated resolver IPs, or a resolver file you create with one IP per line:
 
 ```bash
 AUTHORIZED_DOMAIN='replace-with-a-domain-you-control'

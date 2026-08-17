@@ -10,9 +10,10 @@ If no file exists, theHarvester creates the default template under `~/.theHarves
 
 ## Provider credentials
 
-Run theHarvester once to create the user configuration. Open `~/.theHarvester/api-keys.yaml` in your preferred text editor, then restrict access to the file:
+Run theHarvester once to create the user configuration, then edit:
 
 ```bash
+${EDITOR:-vi} ~/.theHarvester/api-keys.yaml
 chmod 600 ~/.theHarvester/api-keys.yaml
 ```
 
@@ -21,11 +22,17 @@ Keep the complete generated template and fill only the providers you intend to u
 ```yaml
 apikeys:
   censys:
-    id: your-censys-id
-    secret: your-censys-secret
+    token: your-censys-personal-access-token
+    organization_id: your-censys-organization-id
 
   github:
     key: your-github-token
+
+  hibpverified:
+    key: your-hibp-api-key
+
+  routeviews:
+    key: your-routeviews-api-key
 
   tomba:
     key: your-tomba-key
@@ -34,9 +41,13 @@ apikeys:
 
 Do not commit populated configuration files. Prefer provider credentials scoped to the minimum access the provider supports.
 
-The [README source matrix](https://github.com/laramies/theHarvester/blob/dev/README.md#discovery-sources) is the canonical source list. It shows whether each source requires a key, accepts an optional key, or has no key setting.
+The [README source matrix](https://github.com/laramies/theHarvester/blob/dev/README.md#discovery-sources) lists each source's result routes, activity class, and credential requirement. Every source name links to its provider's site or documentation for current plans, quotas, and terms. The executable source catalog is the authoritative inventory.
 
-Provider pricing, quotas, and terms change frequently. Check the provider's current documentation for these details.
+`censys.token` is a Censys Platform Personal Access Token. Set `organization_id` when searches should use an entitled organization. This source uses the Global Search API, which is unavailable to Free accounts because they are limited to asset lookups. Search API ID and secret fields are not accepted.
+
+`hibpverified` queries [HIBP's authenticated verified-domain endpoint](https://haveibeenpwned.com/API/v3#BreachedDomain). It is selected by its name, the `breaches` capability, and `all`. Without a configured HIBP API key it is skipped like other unavailable keyed sources. Live use requires a user-owned paid HIBP API key and a user-owned domain verified in that account. The keyless `haveibeenpwned` source queries only the public breach catalogue.
+
+`routeviews.key` is optional. RouteViews provides authenticated API keys to verified PeeringDB users. `--routeviews` uses the authenticated endpoint and documented 10-request-per-second allowance when the key is configured; otherwise it uses guest access at one request per second. If RouteViews rejects a configured key, the action fails without retrying as a guest; remove the key to select guest access. RouteViews does not document this as a paid subscription.
 
 ## Proxies
 
@@ -57,13 +68,13 @@ uv run theHarvester -d example.com -b crtsh -p
 
 A proxy does not make an assessment anonymous and does not change the authorization boundary.
 
-## REST API protection
+## API protection
 
-The `/additional/*` routes require a server-side key:
+Every `/api/v1/*` route requires a server-side key:
 
 ```bash
 export THEHARVESTER_API_KEY='replace-with-a-long-random-value'
-uv run restfulHarvest
+uv run harvestview
 ```
 
-Clients send the same value in the `X-API-Key` header. This key protects only `/additional/*`; the core query routes remain unauthenticated.
+API clients send the same value in the `X-API-Key` header. HarvestView receives a derived HttpOnly browser cookie when it is opened locally, so the key is never entered into or stored by the web app. Provider credentials remain in `api-keys.yaml` and cannot be supplied through an API request.
