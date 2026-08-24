@@ -20,6 +20,7 @@ The service binds to `127.0.0.1:5000` by default. Use `uv run harvestview -h` fo
 Open:
 
 - HarvestView: [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+- Schedules: [http://127.0.0.1:5000/schedules](http://127.0.0.1:5000/schedules)
 - Swagger UI: [http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs)
 - ReDoc: [http://127.0.0.1:5000/redoc](http://127.0.0.1:5000/redoc)
 
@@ -32,13 +33,20 @@ Treat the runtime OpenAPI document as the exact request and response reference.
 | `GET /api/v1/sources` | List discovery sources, capabilities, activity classes, and credential names. |
 | `POST /api/v1/runs` | Submit one finite enumeration run. |
 | `GET /api/v1/runs` | List run records with `limit` and `offset` pagination. |
-| `GET /api/v1/runs/{run_id}` | Retrieve lifecycle state, options, results, source outcomes, and artifacts. |
+| `GET /api/v1/runs/{run_id}` | Retrieve lifecycle state, options, results, source outcomes, source yields, and artifacts. |
 | `POST /api/v1/runs/{run_id}/cancel` | Cancel queued work or request cancellation of running work. |
 | `POST /api/v1/runs/import` | Import a JSONL result file without executing discovery. |
 | `POST /api/v1/runs/import-database` | Import completed runs from a theHarvester SQLite database. |
 | `GET /api/v1/runs/export-database` | Export all completed run evidence as a portable SQLite database. |
 | `GET /api/v1/runs/{run_id}/export` | Export normalized results as JSONL. |
 | `GET /api/v1/runs/{run_id}/screenshots/{name}` | Retrieve one managed screenshot. |
+| `GET/POST /api/v1/schedules` | List or create persistent local schedules. |
+| `GET /api/v1/schedules/health` | Report scheduler and execution-worker availability. |
+| `GET/PUT/DELETE /api/v1/schedules/{schedule_id}` | Read, replace, or delete one schedule. |
+| `POST /api/v1/schedules/{schedule_id}/pause` | Prevent future occurrences without cancelling submitted runs. |
+| `POST /api/v1/schedules/{schedule_id}/resume` | Resume future occurrences. |
+| `POST /api/v1/schedules/{schedule_id}/run-now` | Queue one extra occurrence without changing recurrence timing. |
+| `GET /api/v1/schedules/{schedule_id}/dispatches` | List per-target dispatch reservations and lifecycle mirrors. |
 
 There are no provider-specific routes. Sources such as `builtwith`, `haveibeenpwned`, `hibpverified`, `leaklookup`, and `securityscorecard` use the same run request as every other source.
 
@@ -57,6 +65,40 @@ curl -s http://127.0.0.1:5000/api/v1/sources \
 HarvestView receives a derived HttpOnly browser-session cookie when loaded from localhost. The browser never stores or displays the configured API key. Cookie-authenticated mutations also require a matching same-origin request.
 
 Provider credentials remain in theHarvester's server-side configuration. Requests cannot supply provider API keys.
+
+## Schedule finite runs
+
+HarvestView schedules persist an authorized target inventory, one validated run template, recurrence timing, and an overlap policy. Every occurrence creates one ordinary run per target through the existing queue; the default worker executes those runs serially. A single schedule accepts up to 10,000 normalized unique targets.
+
+Daily, weekly, and monthly recurrences preserve local wall-clock time in the selected IANA timezone across daylight-saving changes. A monthly day that does not exist falls on that month’s final day. Hourly recurrences use elapsed UTC hours. After downtime, one due occurrence is dispatched and the recurrence advances to the next future time instead of replaying every missed interval.
+
+Schedule responses include the next five derived `upcoming_occurrences`. HarvestView displays those occurrences on each schedule card and can edit future schedule settings through the existing replacement route without deleting submitted runs or dispatch history.
+
+Network activity: schedule management is local. A due occurrence performs only the provider, DNS, or direct activity explicitly stored in its run template. P1 and P2 activity still requires explicit operator authorization for every listed target.
+
+```bash
+curl -s http://127.0.0.1:5000/api/v1/schedules \
+  -X POST \
+  -H "X-API-Key: $THEHARVESTER_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Weekly external inventory",
+    "targets": ["example.com", "example.org"],
+    "run": {"target": "example.com", "sources": ["crtsh"], "limit": 500},
+    "timing": {
+      "frequency": "weekly",
+      "start_at": "2026-08-24T09:00:00-04:00",
+      "timezone": "America/New_York",
+      "interval": 1,
+      "weekdays": [1]
+    },
+    "enabled": true,
+    "overlap_policy": "skip"
+  }' \
+  | jq
+```
+
+`skip` advances past an occurrence when an earlier batch from the same schedule remains reserved, queued, or running. `queue` submits another finite batch behind it. Pausing or deleting a schedule never cancels runs already submitted, and deleting one does not remove completed evidence. SQLAlchemy stores schedule control state in a separate mode-`0600` SQLite database. Portable SQLite exports contain finalized run evidence, not schedules, claims, or dispatch reservations. Set `THEHARVESTER_SCHEDULE_DB` to override the schedule database's default sibling path. Set `THEHARVESTER_SCHEDULER=disabled` only for a persistence-only preview or externally controlled startup.
 
 ## Submit and inspect a run
 
@@ -80,7 +122,7 @@ run_id="$(curl -s http://127.0.0.1:5000/api/v1/runs \
 
 curl -s "http://127.0.0.1:5000/api/v1/runs/$run_id" \
   -H "X-API-Key: $THEHARVESTER_API_KEY" \
-  | jq '{status, evidence_status, results, source_executions, action_executions, artifacts}'
+  | jq '{status, evidence_status, results, source_executions, source_yields, action_executions, artifacts}'
 ```
 
 Run submission is asynchronous. Read the two status fields separately:
@@ -91,6 +133,10 @@ Run submission is asynchronous. Read the two status fields separately:
 | `evidence_status` | `complete`, `partial`, `failed` | Quality of terminal evidence when it exists. |
 
 `source_workers` is the same positive concurrency used by CLI `-j` or `--source-workers` and HarvestView. It defaults to three, is reduced when fewer sources are selected, and never skips sources or limits their results.
+
+`limit` defaults to 500 per source. A value of `0` removes the shared cap on results and pages, so adapters continue until their provider is exhausted. There is no numeric maximum. Provider quotas, protocol maxima, response-size guards, and runtime limits still apply. If a provider or safety limit stops a source after it retained results, the run keeps those results and records the source as partial with the stop reason.
+
+`source_yields` reports normalized hostname contributions within the run. `unique_result_count` counts hostnames reported by exactly one selected source. When `dns_resolve` ran, `resolved_hostname_count` and `unique_resolved_hostname_count` show which of those hostnames had retained A, AAAA, or CNAME answers. Read these counts with the source's execution status and stop reason. The [results guide](Results-and-Local-Data#compare-source-hostname-yield) explains how to compare fixed runs over time.
 
 P1 DNS and P2 direct options are fields on the same run request. The OpenAPI schema shows their current defaults, limits, and descriptions. The server uses the operator-selected target and does not impose a public-only egress policy.
 
